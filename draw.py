@@ -250,6 +250,28 @@ def sc_satellite(draw, x, y, w, h):
                      fill=(255, 255, 255))
 
 
+def sc_mini(draw, kind, x, y, s):
+    """20px story-linked mini scene used on four BRIEFS rows."""
+    if kind == "helmet":  # Gaza: peacekeeper helmet
+        draw.rectangle([x, y, x + s, y + s], fill=(200, 220, 200), outline=INK, width=1)
+        draw.pieslice([x + 3, y + 4, x + s - 3, y + s - 4], 180, 360,
+                      fill=(240, 240, 235))
+        draw.rectangle([x + 2, y + s - 7, x + s - 2, y + s - 4], fill=(240, 240, 235))
+    elif kind == "sun":  # El Niño: sun
+        draw.rectangle([x, y, x + s, y + s], fill=(250, 220, 170), outline=INK, width=1)
+        draw.ellipse([x + 6, y + 6, x + s - 6, y + s - 6], fill=(255, 140, 20))
+    elif kind == "coin":  # Bitcoin: gold coin
+        draw.rectangle([x, y, x + s, y + s], fill=(240, 230, 200), outline=INK, width=1)
+        draw.ellipse([x + 3, y + 3, x + s - 3, y + s - 3], fill=(240, 180, 60),
+                     outline=INK)
+        draw.text((x + 7, y + 4), "B", font=font(SANS_B, 11), fill=INK)
+    elif kind == "stars":  # Gaia: star field
+        draw.rectangle([x, y, x + s, y + s], fill=(16, 20, 40), outline=INK, width=1)
+        for sx, sy in [(5, 5), (13, 9), (8, 14), (15, 15)]:
+            draw.ellipse([x + sx - 1, y + sy - 1, x + sx + 1, y + sy + 1],
+                         fill=(255, 255, 255))
+
+
 # --- content ----------------------------------------------------------------
 
 LEAD = {
@@ -392,17 +414,22 @@ def draw_page():
            font=font(SANS_B, 13), fill=INK)
     d.line([24, by0 + 20, W - 24, by0 + 20], fill=INK, width=2)
     col_w = 492
+    MINI = {0: "helmet", 6: "sun", 14: "coin", 15: "stars"}
     for i, (region, head, src, cred) in enumerate(BRIEFS):
         col, row = divmod(i, 8)
         x = 24 + col * (col_w + 8)
         y = by0 + 28 + row * 28
-        d.text((x, y), "•", font=font(SANS_B, 12), fill=RED)
+        x0 = x
+        if i in MINI:
+            sc_mini(d, MINI[i], x, y - 1, 20)
+            x0 = x + 24
+        d.text((x0, y), "•", font=font(SANS_B, 12), fill=RED)
         label = region + " — "
         lw = d.textlength(label, font=font(SANS_B, 11.5))
-        d.text((x + 14, y + 1), label, font=font(SANS_B, 11.5), fill=BLUE)
+        d.text((x0 + 14, y + 1), label, font=font(SANS_B, 11.5), fill=BLUE)
         rest = fit_one_line(d, head + "  (" + src + ")", font(SANS, 11.5),
-                            col_w - 14 - lw - 4)
-        d.text((x + 14 + lw, y + 1), rest, font=font(SANS, 11.5), fill=INK)
+                            col_w - 14 - lw - 4 - (x0 - x))
+        d.text((x0 + 14 + lw, y + 1), rest, font=font(SANS, 11.5), fill=INK)
 
     # ---- bottom band: map + timeline + date check -------------------------
     by1 = 852
